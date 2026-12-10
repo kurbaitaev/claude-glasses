@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 444" width="1200" height="444" font-family="-apple-system, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<rect width="1200" height="444" rx="24" fill="#141413"/>
+
+  <text x="40" y="58" font-size="30" font-weight="700" fill="#F0EEE6">What you need</text>
+  <g transform="translate(36 92)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" begin="0.2s" dur="0.5s" fill="freeze"/>
+    <rect width="212" height="230" rx="20" fill="#1F1E1C" stroke="#3A3936" stroke-width="2.5" />
+    <g transform="translate(106.0 78)"><rect x="-46" y="-34" width="92" height="60" rx="7" fill="none" stroke="#F0EEE6" stroke-width="5"/><path d="M-56 32 H56 L50 40 H-50 Z" fill="#F0EEE6"/></g>
+    <text x="106.0" y="172" text-anchor="middle" font-size="24" font-weight="700" fill="#F0EEE6">Mac</text>
+    <text x="106.0" y="202" text-anchor="middle" font-size="18" fill="#8E8C84">any recent one</text>
+  </g><g transform="translate(268 92)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" begin="0.45s" dur="0.5s" fill="freeze"/>
+    <rect width="212" height="230" rx="20" fill="#1F1E1C" stroke="#3A3936" stroke-width="2.5" />
+    <g transform="translate(106.0 78)"><rect x="-24" y="-44" width="48" height="88" rx="10" fill="none" stroke="#F0EEE6" stroke-width="5"/><path d="M0 44 V60 Q0 70 14 70 H40" fill="none" stroke="#D97757" stroke-width="4"/></g>
+    <text x="106.0" y="172" text-anchor="middle" font-size="24" font-weight="700" fill="#F0EEE6">iPhone</text>
+    <text x="106.0" y="202" text-anchor="middle" font-size="18" fill="#8E8C84">+ its cable</text>
+  </g><g transform="translate(500 92)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" begin="0.7s" dur="0.5s" fill="freeze"/>
+    <rect width="212" height="230" rx="20" fill="#1F1E1C" stroke="#3A3936" stroke-width="2.5" />
+    <g transform="translate(106.0 78)"><g fill="#D97757"><rect x="-4" y="-38" width="8" height="38" rx="4" transform="rotate(0)"/><rect x="-4" y="-38" width="8" height="38" rx="4" transform="rotate(45)"/><rect x="-4" y="-38" width="8" height="38" rx="4" transform="rotate(90)"/><rect x="-4" y="-38" width="8" height="38" rx="4" transform="rotate(135)"/><rect x="-4" y="-38" width="8" height="38" rx="4" transform="rotate(180)"/><rect x="-4" y="-38" width="8" height="38" rx="4" transform="rotate(225)"/><rect x="-4" y="-38" width="8" height="38" rx="4" transform="rotate(270)"/><rect x="-4" y="-38" width="8" height="38" rx="4" transform="rotate(315)"/></g></g>
+    <text x="106.0" y="172" text-anchor="middle" font-size="24" font-weight="700" fill="#F0EEE6">Claude app</text>
+    <text x="106.0" y="202" text-anchor="middle" font-size="18" fill="#8E8C84">Pro plan</text>
+  </g><g transform="translate(732 92)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" begin="0.95s" dur="0.5s" fill="freeze"/>
+    <rect width="212" height="230" rx="20" fill="#1F1E1C" stroke="#3A3936" stroke-width="2.5" />
+    <g transform="translate(106.0 78)"><rect x="-40" y="-40" width="80" height="80" rx="18" fill="none" stroke="#F0EEE6" stroke-width="5"/><path d="M-16 -18 L16 18 M16 -18 L-16 18" stroke="#D97757" stroke-width="6" stroke-linecap="round"/></g>
+    <text x="106.0" y="172" text-anchor="middle" font-size="24" font-weight="700" fill="#F0EEE6">Xcode</text>
+    <text x="106.0" y="202" text-anchor="middle" font-size="18" fill="#8E8C84">free, App Store</text>
+  </g><g transform="translate(964 92)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" begin="1.2s" dur="0.5s" fill="freeze"/>
+    <rect width="212" height="230" rx="20" fill="#1F1E1C" stroke="#3A3936" stroke-width="2.5" stroke-dasharray="10 8"/>
+    <g transform="translate(106.0 78)"><g fill="none" stroke="#F0EEE6" stroke-width="30" stroke-linecap="round" transform="scale(0.28) translate(-176 -60)"><path d="M0 18 Q0 0 22 0 H128 Q150 0 150 22 V64 Q150 120 92 120 H60 Q0 120 0 64 Z"/><path d="M202 18 Q202 0 224 0 H330 Q352 0 352 22 V64 Q352 120 294 120 H262 Q202 120 202 64 Z"/><path d="M150 30 Q176 12 202 30"/></g></g>
+    <text x="106.0" y="172" text-anchor="middle" font-size="24" font-weight="700" fill="#F0EEE6">Ray-Ban Meta</text>
+    <text x="106.0" y="202" text-anchor="middle" font-size="18" fill="#8E8C84">optional</text>
+  </g>
+  <g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="1.6s" dur="0.6s" fill="freeze"/>
+    <text x="600" y="380" text-anchor="middle" font-size="24" fill="#F0EEE6">Everything else, <tspan fill="#D97757" font-weight="700">Claude installs for you.</tspan></text>
+    <text x="600" y="414" text-anchor="middle" font-size="18" fill="#8E8C84">No glasses? The phone camera works the same way.</text></g>
+
+</svg>
