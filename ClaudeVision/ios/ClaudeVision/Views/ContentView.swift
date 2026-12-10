@@ -1,10 +1,10 @@
-import SwiftUI
 import AVFoundation
+import SwiftUI
 
 // MARK: - Anthropic Accent Color
 
 extension Color {
-    static let anthropicOrange = Color(red: 232/255, green: 123/255, blue: 53/255)
+    static let anthropicOrange = Color(red: 232 / 255, green: 123 / 255, blue: 53 / 255)
 }
 
 // MARK: - ContentView
@@ -75,10 +75,11 @@ struct ContentView: View {
                     TranscriptView(messages: viewModel.transcript)
                         .frame(maxHeight: UIScreen.main.bounds.height * 0.35)
                         .padding(.horizontal, 12)
-                        .transition(.asymmetric(
-                            insertion: .move(edge: .bottom).combined(with: .opacity),
-                            removal: .opacity
-                        ))
+                        .transition(
+                            .asymmetric(
+                                insertion: .move(edge: .bottom).combined(with: .opacity),
+                                removal: .opacity
+                            ))
                 }
 
                 // -- Live Transcription --
@@ -91,7 +92,8 @@ struct ContentView: View {
 
                 // -- QR/Barcode Toast --
                 if let toastMessage = viewModel.codeToastMessage,
-                   let detectedCode = viewModel.codeToastDetectedCode {
+                    let detectedCode = viewModel.codeToastDetectedCode
+                {
                     codeToastBanner(message: toastMessage, code: detectedCode)
                         .padding(.horizontal, 16)
                         .padding(.top, 6)
@@ -130,7 +132,8 @@ struct ContentView: View {
             )
         }
         .onTapGesture {
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            UIApplication.shared.sendAction(
+                #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
         .animation(.easeInOut(duration: 0.25), value: viewModel.transcript.count)
         .animation(.easeInOut(duration: 0.2), value: viewModel.state)
@@ -167,10 +170,11 @@ struct ContentView: View {
                     VStack(spacing: 16) {
                         Image(systemName: "eyeglasses")
                             .font(.system(size: 52, weight: .thin))
-                            .foregroundStyle(.linearGradient(
-                                colors: [.anthropicOrange.opacity(0.6), .anthropicOrange.opacity(0.2)],
-                                startPoint: .top, endPoint: .bottom
-                            ))
+                            .foregroundStyle(
+                                .linearGradient(
+                                    colors: [.anthropicOrange.opacity(0.6), .anthropicOrange.opacity(0.2)],
+                                    startPoint: .top, endPoint: .bottom
+                                ))
                         if viewModel.frameSourceStatus.isConnected {
                             ProgressView()
                                 .tint(.anthropicOrange)
@@ -725,7 +729,8 @@ struct RayBanVideoView: UIViewRepresentable {
         private func startDisplayLink() {
             displayLink?.invalidate()
             displayLink = CADisplayLink(target: self, selector: #selector(updateFrame))
-            displayLink?.preferredFrameRateRange = CAFrameRateRange(minimum: 24, maximum: 60, preferred: 30)
+            displayLink?.preferredFrameRateRange = CAFrameRateRange(
+                minimum: 24, maximum: 60, preferred: 30)
             displayLink?.add(to: .main, forMode: .common)
         }
 

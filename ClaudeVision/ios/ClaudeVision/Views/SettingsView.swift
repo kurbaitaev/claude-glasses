@@ -16,7 +16,7 @@ struct SettingsView: View {
     @State private var showAddCustomMode = false
 
     // Anthropic brand accent
-    private let accentColor = Color(red: 232/255, green: 123/255, blue: 53/255)
+    private let accentColor = Color(red: 232 / 255, green: 123 / 255, blue: 53 / 255)
 
     var body: some View {
         NavigationStack {
@@ -125,13 +125,16 @@ struct SettingsView: View {
                 settingIcon("number", color: .blue)
                 Text("Port")
                 Spacer()
-                TextField("18790", text: Binding(
-                    get: { String(config.gatewayPort) },
-                    set: { config.gatewayPort = Int($0) ?? 18790 }
-                ))
-                    .multilineTextAlignment(.trailing)
-                    .keyboardType(.numberPad)
-                    .foregroundStyle(.secondary)
+                TextField(
+                    "18790",
+                    text: Binding(
+                        get: { String(config.gatewayPort) },
+                        set: { config.gatewayPort = Int($0) ?? 18790 }
+                    )
+                )
+                .multilineTextAlignment(.trailing)
+                .keyboardType(.numberPad)
+                .foregroundStyle(.secondary)
             }
 
             HStack(spacing: 14) {
@@ -142,6 +145,40 @@ struct SettingsView: View {
                     .multilineTextAlignment(.trailing)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+            }
+
+            HStack(spacing: 14) {
+                settingIcon("globe", color: .blue)
+                Text("Voice Language")
+                Spacer()
+                Picker("", selection: $config.speechLanguage) {
+                    Text("Русский").tag("ru-RU")
+                    Text("English").tag("en-US")
+                }
+                .pickerStyle(.menu)
+            }
+
+            HStack(spacing: 14) {
+                settingIcon("waveform", color: .blue)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Live Voice")
+                    Text("Talk naturally, interrupt anytime")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Picker(
+                    "",
+                    selection: Binding(
+                        get: { config.liveEngine },
+                        set: { config.voiceEngine = $0 }
+                    )
+                ) {
+                    Text("Gemini (sees)").tag("gemini")
+                    Text("OpenAI").tag("openai")
+                    Text("Off").tag("off")
+                }
+                .pickerStyle(.menu)
             }
 
             // Test Connection Button
@@ -162,8 +199,10 @@ struct SettingsView: View {
                             .tint(accentColor)
                     } else if let result = testResult {
                         HStack(spacing: 4) {
-                            Image(systemName: result.contains("OK") ? "checkmark.circle.fill" : "xmark.circle.fill")
-                                .foregroundStyle(result.contains("OK") ? .green : .red)
+                            Image(
+                                systemName: result.contains("OK") ? "checkmark.circle.fill" : "xmark.circle.fill"
+                            )
+                            .foregroundStyle(result.contains("OK") ? .green : .red)
                             Text(result)
                                 .font(.caption)
                                 .foregroundStyle(result.contains("OK") ? .green : .red)
@@ -180,7 +219,9 @@ struct SettingsView: View {
                 .textCase(nil)
                 .font(.subheadline.weight(.semibold))
         } footer: {
-            Text("Enter the address of your VisionClaude gateway server. The channel token enables direct Claude Code integration.")
+            Text(
+                "Enter the address of your VisionClaude gateway server. The channel token enables direct Claude Code integration."
+            )
         }
     }
 
@@ -223,10 +264,13 @@ struct SettingsView: View {
                     }
                     Text(mode.name)
                     Spacer()
-                    Toggle("", isOn: Binding(
-                        get: { modeManager.isBuiltInModeVisible(mode.id) },
-                        set: { _ in modeManager.toggleBuiltInModeVisibility(id: mode.id) }
-                    ))
+                    Toggle(
+                        "",
+                        isOn: Binding(
+                            get: { modeManager.isBuiltInModeVisible(mode.id) },
+                            set: { _ in modeManager.toggleBuiltInModeVisibility(id: mode.id) }
+                        )
+                    )
                     .labelsHidden()
                 }
             }
@@ -285,7 +329,9 @@ struct SettingsView: View {
                 .textCase(nil)
                 .font(.subheadline.weight(.semibold))
         } footer: {
-            Text("Modes inject specialized context so Claude responds as a domain expert. Toggle built-in modes to show or hide them from the quick selector.")
+            Text(
+                "Modes inject specialized context so Claude responds as a domain expert. Toggle built-in modes to show or hide them from the quick selector."
+            )
         }
     }
 
@@ -347,7 +393,9 @@ struct SettingsView: View {
                 .textCase(nil)
                 .font(.subheadline.weight(.semibold))
         } footer: {
-            Text("Choose between the iPhone camera or Meta Ray-Ban glasses for the video feed. Adjust capture rate and quality to balance performance.")
+            Text(
+                "Choose between the iPhone camera or Meta Ray-Ban glasses for the video feed. Adjust capture rate and quality to balance performance."
+            )
         }
     }
 
@@ -439,9 +487,13 @@ struct SettingsView: View {
         } footer: {
             if activeFrameSource == .rayBan && !frameSourceStatus.isConnected {
                 if !rayBanManager.isRegistered {
-                    Text("Tap 'Connect Glasses via Meta AI' to register. This will open the Meta AI app for approval.")
+                    Text(
+                        "Tap 'Connect Glasses via Meta AI' to register. This will open the Meta AI app for approval."
+                    )
                 } else {
-                    Text("Registered but stream not active. Make sure glasses are powered on with hinges open, and Developer Mode is enabled.")
+                    Text(
+                        "Registered but stream not active. Make sure glasses are powered on with hinges open, and Developer Mode is enabled."
+                    )
                 }
             } else {
                 Text("Pair your Meta Ray-Ban smart glasses to use their camera as a live video source.")
@@ -482,7 +534,9 @@ struct SettingsView: View {
                 .textCase(nil)
                 .font(.subheadline.weight(.semibold))
         } footer: {
-            Text("Controls how long VisionClaude waits after you stop speaking before sending your message. Lower values feel snappier.")
+            Text(
+                "Controls how long VisionClaude waits after you stop speaking before sending your message. Lower values feel snappier."
+            )
         }
     }
 
@@ -537,7 +591,9 @@ struct SettingsView: View {
                 .textCase(nil)
                 .font(.subheadline.weight(.semibold))
         } footer: {
-            Text("Add an ElevenLabs API key to unlock premium text-to-speech voices with natural intonation.")
+            Text(
+                "Add an ElevenLabs API key to unlock premium text-to-speech voices with natural intonation."
+            )
         }
     }
 
@@ -594,7 +650,7 @@ struct AddCustomModeView: View {
     @State private var systemPrompt = ""
     @State private var quickActionsText = ""
 
-    private let accentColor = Color(red: 232/255, green: 123/255, blue: 53/255)
+    private let accentColor = Color(red: 232 / 255, green: 123 / 255, blue: 53 / 255)
 
     // Grid of common SF Symbols for the icon picker
     private let iconOptions: [String] = [
@@ -610,14 +666,14 @@ struct AddCustomModeView: View {
         "pawprint.fill", "globe", "map.fill", "location.fill",
         "magnifyingglass", "lightbulb.fill", "antenna.radiowaves.left.and.right", "wifi",
         "lock.fill", "key.fill", "shield.fill", "checkmark.seal.fill",
-        "chart.bar.fill", "chart.pie.fill", "function", "number"
+        "chart.bar.fill", "chart.pie.fill", "function", "number",
     ]
 
     // Preset colors for the color picker
     private let colorOptions: [String] = [
         "#E87B35", "#EF4444", "#F59E0B", "#EAB308",
         "#22C55E", "#06B6D4", "#3B82F6", "#6366F1",
-        "#A855F7", "#EC4899", "#F43F5E", "#84CC16"
+        "#A855F7", "#EC4899", "#F43F5E", "#84CC16",
     ]
 
     var body: some View {
@@ -630,7 +686,9 @@ struct AddCustomModeView: View {
 
                 // Icon
                 Section("Icon") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 8), spacing: 8) {
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 8), spacing: 8
+                    ) {
                         ForEach(iconOptions, id: \.self) { icon in
                             Button {
                                 selectedIcon = icon
@@ -652,7 +710,9 @@ struct AddCustomModeView: View {
 
                 // Color
                 Section("Color") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8
+                    ) {
                         ForEach(colorOptions, id: \.self) { hex in
                             let color = hexToColor(hex)
                             Button {
@@ -686,7 +746,9 @@ struct AddCustomModeView: View {
                 } header: {
                     Text("System Prompt")
                 } footer: {
-                    Text("Instructions for Claude when this mode is active. Be specific about the expertise and response style you want.")
+                    Text(
+                        "Instructions for Claude when this mode is active. Be specific about the expertise and response style you want."
+                    )
                 }
 
                 // Quick Actions
@@ -712,10 +774,12 @@ struct AddCustomModeView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(name.isEmpty ? "Untitled Mode" : name)
                                 .font(.headline)
-                            Text(systemPrompt.isEmpty ? "No system prompt" : String(systemPrompt.prefix(50)) + "...")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
+                            Text(
+                                systemPrompt.isEmpty ? "No system prompt" : String(systemPrompt.prefix(50)) + "..."
+                            )
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                         }
                     }
                 }
@@ -731,7 +795,9 @@ struct AddCustomModeView: View {
                         saveMode()
                     }
                     .fontWeight(.semibold)
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || systemPrompt.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(
+                        name.trimmingCharacters(in: .whitespaces).isEmpty
+                            || systemPrompt.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
         }
@@ -751,7 +817,8 @@ struct AddCustomModeView: View {
     }
 
     private func saveMode() {
-        let actions = quickActionsText
+        let actions =
+            quickActionsText
             .split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
@@ -773,7 +840,7 @@ struct AddCustomModeView: View {
 
 struct RayBanInstructionsView: View {
     @Environment(\.dismiss) private var dismiss
-    private let accentColor = Color(red: 232/255, green: 123/255, blue: 53/255)
+    private let accentColor = Color(red: 232 / 255, green: 123 / 255, blue: 53 / 255)
 
     var body: some View {
         NavigationStack {
@@ -822,7 +889,10 @@ struct RayBanInstructionsView: View {
                     sectionHeader("Step 2: Enable Developer Mode", icon: "wrench.and.screwdriver")
                     stepView(5, "In the Meta AI app, go to:\nSettings → Your glasses → Developer Mode")
                     stepView(6, "Toggle Developer Mode ON")
-                    stepView(7, "Restart your glasses:\n• Hold the button for 15 seconds to power off\n• Press the button to power back on")
+                    stepView(
+                        7,
+                        "Restart your glasses:\n• Hold the button for 15 seconds to power off\n• Press the button to power back on"
+                    )
 
                     Divider()
 
@@ -830,8 +900,10 @@ struct RayBanInstructionsView: View {
                     stepView(8, "Return to VisionClaude")
                     stepView(9, "Go to Settings → Camera Source → select Meta Ray-Ban")
                     stepView(10, "Tap \"Connect\" — VisionClaude will register with Meta AI")
-                    stepView(11, "You may be redirected to the Meta AI app to approve the connection — tap Allow")
-                    stepView(12, "Once connected, the camera feed from your glasses will appear in VisionClaude")
+                    stepView(
+                        11, "You may be redirected to the Meta AI app to approve the connection — tap Allow")
+                    stepView(
+                        12, "Once connected, the camera feed from your glasses will appear in VisionClaude")
 
                     Divider()
 
@@ -840,8 +912,11 @@ struct RayBanInstructionsView: View {
                     bulletPoint("Stream won't start: Check Developer Mode is ON in Meta AI app")
                     bulletPoint("Glasses need update: Open Meta AI app and follow update prompts")
                     bulletPoint("Connection lost: Close and reopen VisionClaude, or restart glasses")
-                    linkButton("DAT Developer Docs", url: "https://wearables.developer.meta.com/docs/develop/")
-                    linkButton("Community Forum", url: "https://github.com/facebook/meta-wearables-dat-ios/discussions")
+                    linkButton(
+                        "DAT Developer Docs", url: "https://wearables.developer.meta.com/docs/develop/")
+                    linkButton(
+                        "Community Forum", url: "https://github.com/facebook/meta-wearables-dat-ios/discussions"
+                    )
 
                     Spacer(minLength: 40)
                 }

@@ -1,5 +1,5 @@
-import SwiftUI
 import MWDATCore
+import SwiftUI
 
 @main
 struct ClaudeVisionApp: App {
@@ -19,9 +19,9 @@ struct ClaudeVisionApp: App {
                 .onOpenURL { url in
                     // Handle Meta AI callback after registration/permission
                     guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-                          components.queryItems?.contains(where: { $0.name == "metaWearablesAction" }) == true
+                        components.queryItems?.contains(where: { $0.name == "metaWearablesAction" }) == true
                     else {
-                        return // Not a DAT SDK callback
+                        return  // Not a DAT SDK callback
                     }
 
                     print("[App] Received DAT SDK callback: \(url)")

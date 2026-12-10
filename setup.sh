@@ -397,7 +397,7 @@ build_ios() {
 
     # Update the default hostname in ClaudeConfig.swift
     if [[ -f "$SCRIPT_DIR/ios/ClaudeVision/Models/ClaudeConfig.swift" ]]; then
-        sed -i '' "s/MR-DULA-SOLUTIONS.local/${hostname}.local/g" "$SCRIPT_DIR/ios/ClaudeVision/Models/ClaudeConfig.swift" 2>/dev/null || true
+        sed -i '' "s/gatewayHost: String = \"[^\"]*\"/gatewayHost: String = \"${hostname}.local\"/" "$SCRIPT_DIR/ios/ClaudeVision/Models/ClaudeConfig.swift" 2>/dev/null || true
         print_ok "Updated default gateway host in ClaudeConfig.swift"
     fi
 

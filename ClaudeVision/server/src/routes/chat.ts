@@ -7,7 +7,7 @@ import type { ChatRequest, ChatResponse } from "../types.js";
 export function createChatRouter(
   claudeClient: ClaudeClient,
   conversations: ConversationStore,
-  requestQueue?: RequestQueue
+  requestQueue?: RequestQueue,
 ): Router {
   const router = Router();
 
@@ -23,8 +23,7 @@ export function createChatRouter(
       const { id, messages } = conversations.getOrCreate(body.conversation_id);
 
       // Queue the API call to prevent concurrent races
-      const chatFn = () =>
-        claudeClient.chat(messages, body.text || "", body.images);
+      const chatFn = () => claudeClient.chat(messages, body.text || "", body.images);
 
       const { responseText, toolCalls } = requestQueue
         ? await requestQueue.enqueue(chatFn)
@@ -47,7 +46,7 @@ export function createChatRouter(
       conversations.append(
         id,
         { role: "user", content: userContent },
-        { role: "assistant", content: responseText }
+        { role: "assistant", content: responseText },
       );
 
       const response: ChatResponse = {

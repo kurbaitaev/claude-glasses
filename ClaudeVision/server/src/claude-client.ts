@@ -32,7 +32,7 @@ export class ClaudeClient {
   async chat(
     history: MessageParam[],
     text: string,
-    images?: string[]
+    images?: string[],
   ): Promise<{ responseText: string; toolCalls: ToolCallResult[] }> {
     // Build the user message content
     const content: Anthropic.ContentBlockParam[] = [];
@@ -78,7 +78,7 @@ export class ClaudeClient {
 
       // Check if response contains tool use
       const toolUseBlocks = response.content.filter(
-        (block): block is ToolUseBlock => block.type === "tool_use"
+        (block): block is ToolUseBlock => block.type === "tool_use",
       );
 
       if (toolUseBlocks.length === 0 || response.stop_reason === "end_turn") {
@@ -106,7 +106,7 @@ export class ClaudeClient {
         try {
           const result = await this.mcpManager.invokeTool(
             toolUse.name,
-            toolUse.input as Record<string, unknown>
+            toolUse.input as Record<string, unknown>,
           );
           allToolCalls.push({ name: toolUse.name, result });
           toolResults.push({
@@ -115,10 +115,12 @@ export class ClaudeClient {
             content: JSON.stringify(result),
           });
         } catch (err) {
-          const errorMsg =
-            err instanceof Error ? err.message : "Unknown error";
+          const errorMsg = err instanceof Error ? err.message : "Unknown error";
           console.error(`[Claude] Tool error (${toolUse.name}):`, errorMsg);
-          allToolCalls.push({ name: toolUse.name, result: { error: errorMsg } });
+          allToolCalls.push({
+            name: toolUse.name,
+            result: { error: errorMsg },
+          });
           toolResults.push({
             type: "tool_result",
             tool_use_id: toolUse.id,
@@ -134,11 +136,7 @@ export class ClaudeClient {
       };
 
       // Continue the loop with tool results
-      currentMessages = [
-        ...currentMessages,
-        assistantMessage,
-        toolResultMessage,
-      ];
+      currentMessages = [...currentMessages, assistantMessage, toolResultMessage];
     }
 
     // Exceeded max iterations

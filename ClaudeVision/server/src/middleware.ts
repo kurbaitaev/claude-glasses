@@ -30,7 +30,7 @@ export function gatewayAuth() {
     }
 
     console.log(
-      c.warn(`[Auth] Rejected request to ${req.path} — invalid or missing X-Gateway-Key`)
+      c.warn(`[Auth] Rejected request to ${req.path} — invalid or missing X-Gateway-Key`),
     );
     res.status(401).json({ error: "Unauthorized — provide X-Gateway-Key header" });
   };
@@ -104,10 +104,7 @@ interface RateLimitEntry {
   resetAt: number;
 }
 
-export function rateLimiter(
-  maxRequests: number = 30,
-  windowMs: number = 60_000
-) {
+export function rateLimiter(maxRequests: number = 30, windowMs: number = 60_000) {
   const clients = new Map<string, RateLimitEntry>();
 
   // Cleanup old entries every minute

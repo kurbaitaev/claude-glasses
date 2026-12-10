@@ -6,7 +6,7 @@ import type { SkillLoader } from "../skill-loader.js";
 export function createHealthRouter(
   mcpManager: MCPManager,
   conversations: ConversationStore,
-  skillLoader?: SkillLoader
+  skillLoader?: SkillLoader,
 ): Router {
   const router = Router();
 

@@ -18,7 +18,10 @@ export function createConfigRouter(claudeClient: ClaudeClient): Router {
     if (body.max_tokens !== undefined) updates.maxTokens = body.max_tokens;
 
     claudeClient.updateConfig(updates);
-    res.json({ updated: Object.keys(updates), config: claudeClient.getConfig() });
+    res.json({
+      updated: Object.keys(updates),
+      config: claudeClient.getConfig(),
+    });
   });
 
   return router;

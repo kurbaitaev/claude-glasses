@@ -6,12 +6,7 @@ import { readFile } from "fs/promises";
 import { homedir } from "os";
 import { join } from "path";
 import { c } from "./console-theme.js";
-import type {
-  MCPServerConfig,
-  ClaudeDesktopConfig,
-  DiscoveredTool,
-  Tool,
-} from "./types.js";
+import type { MCPServerConfig, ClaudeDesktopConfig, DiscoveredTool, Tool } from "./types.js";
 
 interface ConnectedServer {
   name: string;
@@ -33,12 +28,10 @@ export class MCPManager {
       return;
     }
 
-    console.log(
-      c.label("[MCP]") + ` Connecting to ${serverEntries.length} server(s)...`
-    );
+    console.log(c.label("[MCP]") + ` Connecting to ${serverEntries.length} server(s)...`);
 
     const results = await Promise.allSettled(
-      serverEntries.map(([name, cfg]) => this.connectServer(name, cfg))
+      serverEntries.map(([name, cfg]) => this.connectServer(name, cfg)),
     );
 
     for (let i = 0; i < results.length; i++) {
@@ -46,7 +39,7 @@ export class MCPManager {
       const name = serverEntries[i][0];
       if (result.status === "rejected") {
         console.error(
-          c.label("[MCP]") + c.error(` Failed to connect to "${name}": `) + result.reason
+          c.label("[MCP]") + c.error(` Failed to connect to "${name}": `) + result.reason,
         );
       }
     }
@@ -54,25 +47,17 @@ export class MCPManager {
     console.log(
       c.label("[MCP]") +
         c.success(
-          ` Connected to ${this.servers.size}/${serverEntries.length} servers, discovered ${this.toolToServer.size} tools`
-        )
+          ` Connected to ${this.servers.size}/${serverEntries.length} servers, discovered ${this.toolToServer.size} tools`,
+        ),
     );
   }
 
-  private async loadConfig(
-    configPath?: string
-  ): Promise<Record<string, MCPServerConfig>> {
+  private async loadConfig(configPath?: string): Promise<Record<string, MCPServerConfig>> {
     // Priority: explicit path → env var → Claude Desktop config
     const paths = [
       configPath,
       process.env.MCP_CONFIG_PATH,
-      join(
-        homedir(),
-        "Library",
-        "Application Support",
-        "Claude",
-        "claude_desktop_config.json"
-      ),
+      join(homedir(), "Library", "Application Support", "Claude", "claude_desktop_config.json"),
     ].filter(Boolean) as string[];
 
     for (const path of paths) {
@@ -81,8 +66,7 @@ export class MCPManager {
         const parsed = JSON.parse(raw);
 
         // Support both { mcpServers: {} } and Claude Desktop format
-        const servers: Record<string, MCPServerConfig> =
-          parsed.mcpServers || {};
+        const servers: Record<string, MCPServerConfig> = parsed.mcpServers || {};
 
         if (Object.keys(servers).length > 0) {
           console.log(c.label("[MCP]") + ` Loaded config from ${path}`);
@@ -93,16 +77,11 @@ export class MCPManager {
       }
     }
 
-    console.log(
-      c.label("[MCP]") + c.dim(" No MCP config found at any default location")
-    );
+    console.log(c.label("[MCP]") + c.dim(" No MCP config found at any default location"));
     return {};
   }
 
-  private async connectServer(
-    name: string,
-    config: MCPServerConfig
-  ): Promise<void> {
+  private async connectServer(name: string, config: MCPServerConfig): Promise<void> {
     let client: Client;
 
     // Determine transport type: remote URL or local stdio
@@ -140,14 +119,11 @@ export class MCPManager {
     const typeLabel = isRemote ? c.cyan("[remote]") : c.dim("[local]");
     console.log(
       c.label("[MCP]") +
-        ` "${name}" ${typeLabel} connected — ${tools.length} tool(s): ${tools.map((t) => t.name).join(", ")}`
+        ` "${name}" ${typeLabel} connected — ${tools.length} tool(s): ${tools.map((t) => t.name).join(", ")}`,
     );
   }
 
-  private async connectRemoteServer(
-    name: string,
-    config: MCPServerConfig
-  ): Promise<Client> {
+  private async connectRemoteServer(name: string, config: MCPServerConfig): Promise<Client> {
     const url = new URL(config.url!);
 
     // Build headers (auth tokens, etc.)
@@ -158,57 +134,48 @@ export class MCPManager {
 
     // Try StreamableHTTP first (newer protocol), fall back to SSE
     try {
-      console.log(
-        c.label("[MCP]") + c.dim(` "${name}" trying StreamableHTTP → ${config.url}`)
-      );
+      console.log(c.label("[MCP]") + c.dim(` "${name}" trying StreamableHTTP → ${config.url}`));
       const client = new Client(
         { name: "visionclaude-gateway", version: "1.0.0" },
-        { capabilities: {} }
+        { capabilities: {} },
       );
       const transport = new StreamableHTTPClientTransport(url, {
         requestInit: { headers },
       });
       await client.connect(transport);
-      console.log(
-        c.label("[MCP]") + c.success(` "${name}" connected via StreamableHTTP`)
-      );
+      console.log(c.label("[MCP]") + c.success(` "${name}" connected via StreamableHTTP`));
       return client;
     } catch (httpErr: any) {
       console.log(
         c.label("[MCP]") +
-          c.dim(` "${name}" StreamableHTTP failed (${httpErr?.message || httpErr}), trying SSE...`)
+          c.dim(` "${name}" StreamableHTTP failed (${httpErr?.message || httpErr}), trying SSE...`),
       );
 
       try {
         const client = new Client(
           { name: "visionclaude-gateway", version: "1.0.0" },
-          { capabilities: {} }
+          { capabilities: {} },
         );
         const sseTransport = new SSEClientTransport(url, {
           requestInit: { headers },
         });
         await client.connect(sseTransport);
-        console.log(
-          c.label("[MCP]") + c.success(` "${name}" connected via SSE`)
-        );
+        console.log(c.label("[MCP]") + c.success(` "${name}" connected via SSE`));
         return client;
       } catch (sseErr: any) {
         throw new Error(
           `Both transports failed for "${name}":\n` +
             `  StreamableHTTP: ${httpErr?.message || httpErr}\n` +
-            `  SSE: ${sseErr?.message || sseErr}`
+            `  SSE: ${sseErr?.message || sseErr}`,
         );
       }
     }
   }
 
-  private async connectStdioServer(
-    name: string,
-    config: MCPServerConfig
-  ): Promise<Client> {
+  private async connectStdioServer(name: string, config: MCPServerConfig): Promise<Client> {
     const client = new Client(
       { name: "visionclaude-gateway", version: "1.0.0" },
-      { capabilities: {} }
+      { capabilities: {} },
     );
     const transport = new StdioClientTransport({
       command: config.command!,
@@ -220,10 +187,7 @@ export class MCPManager {
     return client;
   }
 
-  async invokeTool(
-    toolName: string,
-    args: Record<string, unknown>
-  ): Promise<unknown> {
+  async invokeTool(toolName: string, args: Record<string, unknown>): Promise<unknown> {
     const serverName = this.toolToServer.get(toolName);
     if (!serverName) {
       throw new Error(`Unknown tool: ${toolName}`);
@@ -234,9 +198,7 @@ export class MCPManager {
       throw new Error(`Server "${serverName}" not connected`);
     }
 
-    console.log(
-      c.label("[MCP]") + ` Invoking ${c.value(toolName)} on "${serverName}"...`
-    );
+    console.log(c.label("[MCP]") + ` Invoking ${c.value(toolName)} on "${serverName}"...`);
 
     const result = await server.client.callTool({
       name: toolName,
@@ -306,9 +268,7 @@ export class MCPManager {
         await server.client.close();
         console.log(c.label("[MCP]") + c.dim(` "${name}" disconnected`));
       } catch (err) {
-        console.error(
-          c.label("[MCP]") + c.error(` Error disconnecting "${name}": `) + err
-        );
+        console.error(c.label("[MCP]") + c.error(` Error disconnecting "${name}": `) + err);
       }
     }
     this.servers.clear();

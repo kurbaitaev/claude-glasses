@@ -61,3 +61,7 @@ npm-debug.log*
 # Temporary
 tmp/
 *.tmp
+
+# Local Claude Code settings (never commit: may hold tokens)
+.claude/settings.local.json
+ClaudeVision/channel/node_modules/

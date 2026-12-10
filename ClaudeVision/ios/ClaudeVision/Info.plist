@@ -27,10 +27,11 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>VisionClaude uses speech recognition to transcribe your voice for Claude.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>VisionClaude connects to the Claude Gateway server on your local network.</string>
+	<string>VisionClaude connects to your Mac running Claude Code and to your glasses over Wi-Fi.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_http._tcp</string>
+		<string>_bonjour._tcp</string>
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>VisionClaude uses Bluetooth to connect to Meta Ray-Ban Smart Glasses.</string>
@@ -51,18 +52,19 @@
 	<array>
 		<string>fb-viewapp</string>
 	</array>
-	<key>UISupportedExternalAccessoryProtocols</key>
-	<array>
-		<string>com.meta.ar.wearable</string>
-	</array>
 	<key>UIBackgroundModes</key>
 	<array>
-		<string>audio</string>
+		<string>processing</string>
+		<string>bluetooth-central</string>
 		<string>bluetooth-peripheral</string>
-		<string>external-accessory</string>
+		<string>audio</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
@@ -73,15 +75,27 @@
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
+		<!-- Tailscale MagicDNS names: lets the phone reach the Mac over Tailscale even while it is joined to the glasses' Wi-Fi -->
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>ts.net</key>
+			<dict>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+		</dict>
 	</dict>
 	<key>MWDAT</key>
 	<dict>
 		<key>AppLinkURLScheme</key>
 		<string>claudevision://</string>
+		<!-- Developer Mode: META_APP_ID = 0 skips attestation. For production set META_APP_ID and CLIENT_TOKEN from the Wearables Developer Center (project.yml). -->
 		<key>MetaAppID</key>
-		<string>925481547016740</string>
+		<string>$(META_APP_ID)</string>
 		<key>ClientToken</key>
-		<string>AR|925481547016740|1308aa9551a5f26ffb9763a60110d88a</string>
+		<string>$(CLIENT_TOKEN)</string>
 		<key>TeamID</key>
 		<string>$(DEVELOPMENT_TEAM)</string>
 		<key>Analytics</key>

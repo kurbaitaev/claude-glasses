@@ -70,45 +70,36 @@ export function showServerInfo(
   port: number,
   mcpCount: number,
   toolCount: number,
-  skillCount: number
+  skillCount: number,
 ): void {
-
   console.log("");
+  console.log(`${ORANGE}   ┌─────────────────────────────────────────────┐${RESET}`);
   console.log(
-    `${ORANGE}   ┌─────────────────────────────────────────────┐${RESET}`
+    `${ORANGE}   │${RESET}  ${GREEN}●${RESET} ${WHITE}Gateway Active${RESET}                              ${ORANGE}│${RESET}`,
+  );
+  console.log(`${ORANGE}   ├─────────────────────────────────────────────┤${RESET}`);
+  console.log(
+    `${ORANGE}   │${RESET}  ${GRAY}Port${RESET}     ${WHITE}${port}${RESET}                               ${ORANGE}│${RESET}`,
   );
   console.log(
-    `${ORANGE}   │${RESET}  ${GREEN}●${RESET} ${WHITE}Gateway Active${RESET}                              ${ORANGE}│${RESET}`
+    `${ORANGE}   │${RESET}  ${GRAY}MCP${RESET}      ${WHITE}${mcpCount} server(s)${RESET} ${GRAY}→${RESET} ${LIGHT_ORANGE}${toolCount} tool(s)${RESET}        ${ORANGE}│${RESET}`,
   );
   console.log(
-    `${ORANGE}   ├─────────────────────────────────────────────┤${RESET}`
+    `${ORANGE}   │${RESET}  ${GRAY}Skills${RESET}   ${WHITE}${skillCount} loaded${RESET}                        ${ORANGE}│${RESET}`,
+  );
+  console.log(`${ORANGE}   ├─────────────────────────────────────────────┤${RESET}`);
+  console.log(
+    `${ORANGE}   │${RESET}  ${CYAN}/health${RESET}  ${DIM}Server status${RESET}                      ${ORANGE}│${RESET}`,
   );
   console.log(
-    `${ORANGE}   │${RESET}  ${GRAY}Port${RESET}     ${WHITE}${port}${RESET}                               ${ORANGE}│${RESET}`
+    `${ORANGE}   │${RESET}  ${CYAN}/tools${RESET}   ${DIM}List MCP tools${RESET}                     ${ORANGE}│${RESET}`,
   );
   console.log(
-    `${ORANGE}   │${RESET}  ${GRAY}MCP${RESET}      ${WHITE}${mcpCount} server(s)${RESET} ${GRAY}→${RESET} ${LIGHT_ORANGE}${toolCount} tool(s)${RESET}        ${ORANGE}│${RESET}`
+    `${ORANGE}   │${RESET}  ${CYAN}/skills${RESET}  ${DIM}List loaded skills${RESET}                 ${ORANGE}│${RESET}`,
   );
   console.log(
-    `${ORANGE}   │${RESET}  ${GRAY}Skills${RESET}   ${WHITE}${skillCount} loaded${RESET}                        ${ORANGE}│${RESET}`
+    `${ORANGE}   │${RESET}  ${CYAN}POST /chat${RESET} ${DIM}Send message + image${RESET}             ${ORANGE}│${RESET}`,
   );
-  console.log(
-    `${ORANGE}   ├─────────────────────────────────────────────┤${RESET}`
-  );
-  console.log(
-    `${ORANGE}   │${RESET}  ${CYAN}/health${RESET}  ${DIM}Server status${RESET}                      ${ORANGE}│${RESET}`
-  );
-  console.log(
-    `${ORANGE}   │${RESET}  ${CYAN}/tools${RESET}   ${DIM}List MCP tools${RESET}                     ${ORANGE}│${RESET}`
-  );
-  console.log(
-    `${ORANGE}   │${RESET}  ${CYAN}/skills${RESET}  ${DIM}List loaded skills${RESET}                 ${ORANGE}│${RESET}`
-  );
-  console.log(
-    `${ORANGE}   │${RESET}  ${CYAN}POST /chat${RESET} ${DIM}Send message + image${RESET}             ${ORANGE}│${RESET}`
-  );
-  console.log(
-    `${ORANGE}   └─────────────────────────────────────────────┘${RESET}`
-  );
+  console.log(`${ORANGE}   └─────────────────────────────────────────────┘${RESET}`);
   console.log("");
 }

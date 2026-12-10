@@ -1,5 +1,5 @@
-import Foundation
 import AVFoundation
+import Foundation
 
 class AudioSessionManager {
     static let shared = AudioSessionManager()
@@ -19,7 +19,7 @@ class AudioSessionManager {
         try session.setCategory(
             .playAndRecord,
             mode: .voiceChat,
-            options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP]
+            options: [.defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP]
         )
         try session.setActive(true)
 
@@ -37,7 +37,9 @@ class AudioSessionManager {
 
         // Log all available inputs for debugging
         for input in availableInputs {
-            print("[Audio] Available input: \(input.portName) type=\(input.portType.rawValue) uid=\(input.uid)")
+            print(
+                "[Audio] Available input: \(input.portName) type=\(input.portType.rawValue) uid=\(input.uid)"
+            )
         }
 
         // Log current route
@@ -67,7 +69,9 @@ class AudioSessionManager {
 
         // Also check for Ray-Ban by name as fallback
         for input in availableInputs {
-            if input.portName.lowercased().contains("ray-ban") || input.portName.lowercased().contains("meta") {
+            if input.portName.lowercased().contains("ray-ban")
+                || input.portName.lowercased().contains("meta")
+            {
                 do {
                     try session.setPreferredInput(input)
                     print("[Audio] ✅ Routed mic to glasses by name: \(input.portName)")
@@ -104,8 +108,9 @@ class AudioSessionManager {
 
     @objc private func handleRouteChange(notification: Notification) {
         guard let userInfo = notification.userInfo,
-              let reasonValue = userInfo[AVAudioSessionRouteChangeReasonKey] as? UInt,
-              let reason = AVAudioSession.RouteChangeReason(rawValue: reasonValue) else {
+            let reasonValue = userInfo[AVAudioSessionRouteChangeReasonKey] as? UInt,
+            let reason = AVAudioSession.RouteChangeReason(rawValue: reasonValue)
+        else {
             return
         }
 
@@ -123,8 +128,9 @@ class AudioSessionManager {
 
     @objc private func handleInterruption(notification: Notification) {
         guard let userInfo = notification.userInfo,
-              let typeValue = userInfo[AVAudioSessionInterruptionTypeKey] as? UInt,
-              let type = AVAudioSession.InterruptionType(rawValue: typeValue) else {
+            let typeValue = userInfo[AVAudioSessionInterruptionTypeKey] as? UInt,
+            let type = AVAudioSession.InterruptionType(rawValue: typeValue)
+        else {
             return
         }
 

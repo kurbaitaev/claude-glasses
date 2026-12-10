@@ -17,7 +17,10 @@ export class ConversationStore {
     this.cleanupTimer = setInterval(() => this.cleanup(), CLEANUP_INTERVAL_MS);
   }
 
-  getOrCreate(conversationId?: string): { id: string; messages: MessageParam[] } {
+  getOrCreate(conversationId?: string): {
+    id: string;
+    messages: MessageParam[];
+  } {
     const id = conversationId || uuidv4();
     const entry = this.store.get(id);
 

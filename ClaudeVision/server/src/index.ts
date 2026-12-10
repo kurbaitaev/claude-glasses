@@ -55,7 +55,7 @@ async function main() {
   // ── Server config ──
   const config: ServerConfig = {
     systemPrompt,
-    model: process.env.CLAUDE_MODEL || "claude-sonnet-4-20250514",
+    model: process.env.CLAUDE_MODEL || "claude-sonnet-5-5",
     maxTokens: 4096,
   };
 
@@ -74,8 +74,8 @@ async function main() {
   app.use(express.json({ limit: "50mb" }));
 
   // ── Security middleware ──
-  app.use(gatewayAuth());    // Optional API key auth (set GATEWAY_API_KEY in .env)
-  app.use(rateLimiter(30));  // 30 requests per minute per IP
+  app.use(gatewayAuth()); // Optional API key auth (set GATEWAY_API_KEY in .env)
+  app.use(rateLimiter(30)); // 30 requests per minute per IP
 
   // ── Routes ──
   app.use("/chat", createChatRouter(claudeClient, conversations, requestQueue));

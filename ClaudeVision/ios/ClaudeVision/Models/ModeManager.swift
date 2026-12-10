@@ -1,5 +1,5 @@
-import Foundation
 import Combine
+import Foundation
 
 @MainActor
 class ModeManager: ObservableObject {
@@ -28,7 +28,9 @@ class ModeManager: ObservableObject {
 
     // MARK: - Custom Mode Management
 
-    func addCustomMode(name: String, icon: String, color: String, prompt: String, quickActions: [String]) {
+    func addCustomMode(
+        name: String, icon: String, color: String, prompt: String, quickActions: [String]
+    ) {
         let mode = VisionMode(
             id: "custom_\(UUID().uuidString.prefix(8).lowercased())",
             name: name,
@@ -77,7 +79,8 @@ class ModeManager: ObservableObject {
 
         // Load custom modes
         if let data = UserDefaults.standard.data(forKey: Self.customModesKey),
-           let customModes = try? JSONDecoder().decode([VisionMode].self, from: data) {
+            let customModes = try? JSONDecoder().decode([VisionMode].self, from: data)
+        {
             modes.append(contentsOf: customModes)
         }
 
@@ -90,7 +93,8 @@ class ModeManager: ObservableObject {
 
         // Load active mode
         if let activeModeId = UserDefaults.standard.string(forKey: Self.activeModeKey),
-           let savedMode = modes.first(where: { $0.id == activeModeId }) {
+            let savedMode = modes.first(where: { $0.id == activeModeId })
+        {
             activeMode = savedMode
         } else {
             activeMode = VisionMode.general

@@ -73,7 +73,9 @@ struct MessageBubble: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(isUser ? Color.blue.opacity(0.25) : Color.white.opacity(0.1))
-            .cornerRadius(16, corners: isUser ? [.topLeft, .topRight, .bottomLeft] : [.topLeft, .topRight, .bottomRight])
+            .cornerRadius(
+                16,
+                corners: isUser ? [.topLeft, .topRight, .bottomLeft] : [.topLeft, .topRight, .bottomRight])
 
             if !isUser { Spacer(minLength: 60) }
         }

@@ -1,5 +1,5 @@
-import Foundation
 import AVFoundation
+import Foundation
 
 /// Bridges the iOS app to either:
 /// - Channel mode (WebSocket → Claude Code session, uses ALL your MCP tools + skills)
@@ -16,7 +16,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     }
 
     // Callbacks
-    var onReply: ((String, String?) -> Void)?    // (text, audioURL?)
+    var onReply: ((String, String?) -> Void)?  // (text, audioURL?)
     var onStatus: ((String) -> Void)?
     var onThinking: ((String) -> Void)?
     var onDisconnect: (() -> Void)?
@@ -85,7 +85,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
                 @unknown default:
                     break
                 }
-                self.receiveMessage() // Keep listening
+                self.receiveMessage()  // Keep listening
             case .failure(let error):
                 print("[Bridge] WebSocket receive error: \(error)")
                 DispatchQueue.main.async {
@@ -98,8 +98,9 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
 
     private func handleWebSocketMessage(_ text: String) {
         guard let data = text.data(using: .utf8),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let type = json["type"] as? String else { return }
+            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let type = json["type"] as? String
+        else { return }
 
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
@@ -119,7 +120,11 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
                 let audioUrl = json["audio_url"] as? String
                 let fullAudioUrl: String?
                 if let audioPath = audioUrl {
-                    fullAudioUrl = "http://\(self.config.gatewayHost):\(self.config.gatewayPort)\(audioPath)"
+                    let tokenQuery =
+                        self.config.channelToken.isEmpty
+                        ? ""
+                        : "?token=\(self.config.channelToken.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
+                    fullAudioUrl = self.config.baseURL.absoluteString + audioPath + tokenQuery
                 } else {
                     fullAudioUrl = nil
                 }
@@ -139,7 +144,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     // MARK: - Send Messages
 
     /// Send text + optional image via WebSocket (channel mode)
-    func sendMessage(text: String, image: Data? = nil, source: String = "iphone") {
+    func sendMessage(text: String, image: Data? = nil, source: String = "iphone", rt: Bool = false) {
         guard mode == .channel else {
             // Fallback to REST
             Task { try? await chatREST(text: text, images: image.map { [$0] } ?? []) }
@@ -150,6 +155,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
             "id": "ios-\(Date().timeIntervalSince1970)",
             "text": text,
             "source": source,
+            "rt": rt,
         ]
 
         if let imageData = image {
@@ -157,7 +163,8 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         }
 
         guard let jsonData = try? JSONSerialization.data(withJSONObject: payload),
-              let jsonString = String(data: jsonData, encoding: .utf8) else { return }
+            let jsonString = String(data: jsonData, encoding: .utf8)
+        else { return }
 
         webSocket?.send(.string(jsonString)) { error in
             if let error {
@@ -168,9 +175,17 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         print("[Bridge] Sent: \"\(text.prefix(60))\" source=\(source) image=\(image != nil)")
     }
 
+    /// Diagnostics line for the Mac gate log (not forwarded to Claude)
+    func sendLog(_ line: String) {
+        guard let d = try? JSONSerialization.data(withJSONObject: ["vclog": line]),
+            let s = String(data: d, encoding: .utf8)
+        else { return }
+        webSocket?.send(.string(s)) { _ in }
+    }
+
     /// Upload image via HTTP multipart (for large images, avoids base64 bloat over WS)
     func uploadImage(text: String, image: Data, source: String = "iphone") async throws {
-        let url = URL(string: "http://\(config.gatewayHost):\(config.gatewayPort)/upload")!
+        let url = config.baseURL.appendingPathComponent("upload")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         if !config.channelToken.isEmpty {
@@ -178,7 +193,8 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         }
 
         let boundary = "VisionClaude-\(UUID().uuidString)"
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setValue(
+            "multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
 
         var body = Data()
         let fields: [(String, String)] = [
@@ -192,7 +208,9 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
             body.append("\(value)\r\n".data(using: .utf8)!)
         }
         body.append("--\(boundary)\r\n".data(using: .utf8)!)
-        body.append("Content-Disposition: form-data; name=\"image\"; filename=\"frame.jpg\"\r\n".data(using: .utf8)!)
+        body.append(
+            "Content-Disposition: form-data; name=\"image\"; filename=\"frame.jpg\"\r\n".data(
+                using: .utf8)!)
         body.append("Content-Type: image/jpeg\r\n\r\n".data(using: .utf8)!)
         body.append(image)
         body.append("\r\n--\(boundary)--\r\n".data(using: .utf8)!)
@@ -201,7 +219,8 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
 
         let (_, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 204 else {
-            throw ClaudeBridgeError.serverError(statusCode: (response as? HTTPURLResponse)?.statusCode ?? 0, message: "Upload failed")
+            throw ClaudeBridgeError.serverError(
+                statusCode: (response as? HTTPURLResponse)?.statusCode ?? 0, message: "Upload failed")
         }
         print("[Bridge] Uploaded \(source) image (\(image.count / 1024)KB)")
     }
@@ -221,7 +240,8 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         let (data, response) = try await URLSession.shared.data(for: urlRequest)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
             let body = String(data: data, encoding: .utf8) ?? "Unknown error"
-            throw ClaudeBridgeError.serverError(statusCode: (response as? HTTPURLResponse)?.statusCode ?? 0, message: body)
+            throw ClaudeBridgeError.serverError(
+                statusCode: (response as? HTTPURLResponse)?.statusCode ?? 0, message: body)
         }
 
         let chatResponse = try JSONDecoder().decode(ChatResponse.self, from: data)
@@ -263,11 +283,17 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
 
     // MARK: - URLSessionWebSocketDelegate
 
-    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol proto: String?) {
+    func urlSession(
+        _ session: URLSession, webSocketTask: URLSessionWebSocketTask,
+        didOpenWithProtocol proto: String?
+    ) {
         print("[Bridge] WebSocket opened")
     }
 
-    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) {
+    func urlSession(
+        _ session: URLSession, webSocketTask: URLSessionWebSocketTask,
+        didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?
+    ) {
         print("[Bridge] WebSocket closed: \(closeCode)")
         DispatchQueue.main.async { [weak self] in
             self?.isConnected = false

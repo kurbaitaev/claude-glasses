@@ -1,5 +1,5 @@
-import Foundation
 import AVFoundation
+import Foundation
 import UIKit
 
 // MARK: - Detected Code Model
@@ -51,7 +51,7 @@ class CameraManager: NSObject, ObservableObject, FrameSource {
         .upce,
         .pdf417,
         .aztec,
-        .dataMatrix
+        .dataMatrix,
     ]
 
     func configure(frameInterval: TimeInterval = 1.0, jpegQuality: CGFloat = 0.5) {
@@ -75,8 +75,10 @@ class CameraManager: NSObject, ObservableObject, FrameSource {
                 captureSession.removeOutput(output)
             }
 
-            guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
-                  let input = try? AVCaptureDeviceInput(device: camera) else {
+            guard
+                let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+                let input = try? AVCaptureDeviceInput(device: camera)
+            else {
                 captureSession.commitConfiguration()
                 throw CameraError.noCameraAvailable
             }
@@ -164,7 +166,10 @@ class CameraManager: NSObject, ObservableObject, FrameSource {
 // MARK: - Video Frame Capture
 
 extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
-    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+    func captureOutput(
+        _ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
+        from connection: AVCaptureConnection
+    ) {
         let now = Date()
         guard now.timeIntervalSince(lastCaptureTime) >= frameInterval else { return }
         lastCaptureTime = now
@@ -189,10 +194,14 @@ extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
 // MARK: - QR/Barcode Metadata Detection
 
 extension CameraManager: AVCaptureMetadataOutputObjectsDelegate {
-    func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
+    func metadataOutput(
+        _ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject],
+        from connection: AVCaptureConnection
+    ) {
         guard let metadataObject = metadataObjects.first,
-              let readableObject = metadataObject as? AVMetadataMachineReadableCodeObject,
-              let stringValue = readableObject.stringValue else { return }
+            let readableObject = metadataObject as? AVMetadataMachineReadableCodeObject,
+            let stringValue = readableObject.stringValue
+        else { return }
 
         let now = Date()
         let codeType = readableObject.type.rawValue

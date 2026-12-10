@@ -1,6 +1,7 @@
-import Foundation
-import Speech
 import AVFoundation
+import Foundation
+import NaturalLanguage
+import Speech
 
 // MARK: - ElevenLabs Voice Directory
 
@@ -15,16 +16,26 @@ struct ElevenLabsVoice: Identifiable, Codable, Hashable {
     }
 
     static let allVoices: [ElevenLabsVoice] = [
-        ElevenLabsVoice(id: "21m00Tcm4TlvDq8ikWAM", name: "Rachel", description: "Calm & warm", gender: "female"),
-        ElevenLabsVoice(id: "29vD33N1CtxCmqQRPOHJ", name: "Drew", description: "Well-rounded", gender: "male"),
-        ElevenLabsVoice(id: "2EiwWnXFnvU5JabPnv8n", name: "Clyde", description: "Deep & strong", gender: "male"),
-        ElevenLabsVoice(id: "5Q0t7uMcjvnagumLfvZi", name: "Paul", description: "Ground news", gender: "male"),
-        ElevenLabsVoice(id: "AZnzlk1XvdvUeBnXmlld", name: "Domi", description: "Assertive", gender: "female"),
-        ElevenLabsVoice(id: "CYw3kZ02Hs0563khs1Fj", name: "Dave", description: "British conversational", gender: "male"),
+        ElevenLabsVoice(
+            id: "21m00Tcm4TlvDq8ikWAM", name: "Rachel", description: "Calm & warm", gender: "female"),
+        ElevenLabsVoice(
+            id: "29vD33N1CtxCmqQRPOHJ", name: "Drew", description: "Well-rounded", gender: "male"),
+        ElevenLabsVoice(
+            id: "2EiwWnXFnvU5JabPnv8n", name: "Clyde", description: "Deep & strong", gender: "male"),
+        ElevenLabsVoice(
+            id: "5Q0t7uMcjvnagumLfvZi", name: "Paul", description: "Ground news", gender: "male"),
+        ElevenLabsVoice(
+            id: "AZnzlk1XvdvUeBnXmlld", name: "Domi", description: "Assertive", gender: "female"),
+        ElevenLabsVoice(
+            id: "CYw3kZ02Hs0563khs1Fj", name: "Dave", description: "British conversational",
+            gender: "male"),
         ElevenLabsVoice(id: "D38z5RcWu1voky8WS1ja", name: "Fin", description: "Irish", gender: "male"),
-        ElevenLabsVoice(id: "EXAVITQu4vr4xnSDxMaL", name: "Sarah", description: "Soft & young", gender: "female"),
-        ElevenLabsVoice(id: "ErXwobaYiN019PkySvjV", name: "Antoni", description: "Well-rounded", gender: "male"),
-        ElevenLabsVoice(id: "MF3mGyEYCl7XYWbV9V6O", name: "Elli", description: "Young & emotional", gender: "female"),
+        ElevenLabsVoice(
+            id: "EXAVITQu4vr4xnSDxMaL", name: "Sarah", description: "Soft & young", gender: "female"),
+        ElevenLabsVoice(
+            id: "ErXwobaYiN019PkySvjV", name: "Antoni", description: "Well-rounded", gender: "male"),
+        ElevenLabsVoice(
+            id: "MF3mGyEYCl7XYWbV9V6O", name: "Elli", description: "Young & emotional", gender: "female"),
     ]
 
     static func voice(for id: String) -> ElevenLabsVoice {
@@ -61,10 +72,10 @@ class ElevenLabsTTSClient {
                 "stability": 0.5,
                 "similarity_boost": 0.75,
                 "style": 0.0,
-                "use_speaker_boost": true
+                "use_speaker_boost": true,
             ],
             // Optimize for low latency
-            "optimize_streaming_latency": 3
+            "optimize_streaming_latency": 3,
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
@@ -72,8 +83,9 @@ class ElevenLabsTTSClient {
         guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
             let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
             let errorBody = String(data: data, encoding: .utf8) ?? "unknown"
-            throw NSError(domain: "ElevenLabs", code: statusCode,
-                         userInfo: [NSLocalizedDescriptionKey: "ElevenLabs API error \(statusCode): \(errorBody)"])
+            throw NSError(
+                domain: "ElevenLabs", code: statusCode,
+                userInfo: [NSLocalizedDescriptionKey: "ElevenLabs API error \(statusCode): \(errorBody)"])
         }
 
         return data
@@ -129,14 +141,16 @@ class SpeechManager: NSObject, ObservableObject {
     @Published var isSpeaking: Bool = false
 
     // STT
-    private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    // Language for speech recognition ("ru-RU", "en-US", ...). Set from Settings.
+    private(set) var languageCode: String = "ru-RU"
+    private var speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "ru-RU"))
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     private let audioEngine = AVAudioEngine()
 
     // TTS — ElevenLabs (direct REST, no package)
     private var elevenLabsClient: ElevenLabsTTSClient?
-    private var elevenLabsVoiceId: String = "21m00Tcm4TlvDq8ikWAM" // Rachel default
+    private var elevenLabsVoiceId: String = "21m00Tcm4TlvDq8ikWAM"  // Rachel default
 
     // Fallback TTS — Apple (if no ElevenLabs key)
     private let appleSynthesizer = AVSpeechSynthesizer()
@@ -164,6 +178,13 @@ class SpeechManager: NSObject, ObservableObject {
             elevenLabsClient = nil
             print("[Speech] No ElevenLabs key — using Apple TTS fallback")
         }
+    }
+
+    func setLanguage(_ code: String) {
+        guard code != languageCode else { return }
+        languageCode = code
+        speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: code))
+        print("[Speech] Recognition language: \(code)")
     }
 
     func setVoice(_ voiceId: String) {
@@ -217,18 +238,21 @@ class SpeechManager: NSObject, ObservableObject {
 
         // Guard against zero-channel format (happens during route transitions)
         guard recordingFormat.channelCount > 0, recordingFormat.sampleRate > 0 else {
-            throw NSError(domain: "SpeechManager", code: -1,
-                         userInfo: [NSLocalizedDescriptionKey: "Audio input not ready — try again"])
+            throw NSError(
+                domain: "SpeechManager", code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "Audio input not ready — try again"])
         }
 
-        inputNode.installTap(onBus: 0, bufferSize: 4096, format: recordingFormat) { [weak self] buffer, _ in
+        inputNode.installTap(onBus: 0, bufferSize: 4096, format: recordingFormat) {
+            [weak self] buffer, _ in
             self?.recognitionRequest?.append(buffer)
         }
 
         audioEngine.prepare()
         try audioEngine.start()
 
-        recognitionTask = speechRecognizer?.recognitionTask(with: request) { [weak self] result, error in
+        recognitionTask = speechRecognizer?.recognitionTask(with: request) {
+            [weak self] result, error in
             Task { @MainActor in
                 guard let self else { return }
                 if let result {
@@ -258,7 +282,8 @@ class SpeechManager: NSObject, ObservableObject {
 
     private func resetSilenceTimer() {
         silenceTimer?.invalidate()
-        silenceTimer = Timer.scheduledTimer(withTimeInterval: pauseThreshold, repeats: false) { [weak self] _ in
+        silenceTimer = Timer.scheduledTimer(withTimeInterval: pauseThreshold, repeats: false) {
+            [weak self] _ in
             Task { @MainActor in self?.handleSpeechPause() }
         }
     }
@@ -348,14 +373,24 @@ class SpeechManager: NSObject, ObservableObject {
 
     private func speakWithApple(_ text: String) {
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
-
-        if let premiumVoice = AVSpeechSynthesisVoice.speechVoices().first(where: {
-            $0.language == "en-US" && $0.quality == .enhanced
-        }) {
-            utterance.voice = premiumVoice
+        // Speak in the language of the reply (Claude answers in the user's language).
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(text)
+        let detected = recognizer.dominantLanguage?.rawValue
+        let lang: String
+        if let detected, detected != "und" {
+            lang = detected == "ru" ? "ru-RU" : (detected == "en" ? "en-US" : detected)
+        } else {
+            lang = languageCode
         }
+        let prefix = String(lang.prefix(2))
+        let candidates = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix(prefix) }
+        utterance.voice =
+            candidates.first(where: { $0.quality == .premium })
+            ?? candidates.first(where: { $0.quality == .enhanced })
+            ?? AVSpeechSynthesisVoice(language: lang)
+            ?? AVSpeechSynthesisVoice(language: languageCode)
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
 
         appleSynthesizer.speak(utterance)
     }
@@ -368,14 +403,18 @@ class SpeechManager: NSObject, ObservableObject {
 // MARK: - AVSpeechSynthesizerDelegate (Apple TTS fallback)
 
 extension SpeechManager: AVSpeechSynthesizerDelegate {
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+    nonisolated func speechSynthesizer(
+        _ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance
+    ) {
         Task { @MainActor in
             self.isSpeaking = false
             self.onSpeechFinished?()
         }
     }
 
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+    nonisolated func speechSynthesizer(
+        _ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance
+    ) {
         Task { @MainActor in self.isSpeaking = false }
     }
 }

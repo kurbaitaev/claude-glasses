@@ -1,5 +1,5 @@
-import Foundation
 import Combine
+import Foundation
 import UIKit
 
 enum SessionState: String {
@@ -29,6 +29,7 @@ class SessionViewModel: ObservableObject {
             )
             speechManager.setVoice(config.elevenLabsVoiceId)
             speechManager.setPauseThreshold(config.speechPauseThreshold)
+            speechManager.setLanguage(config.speechLanguage)
             config.save()
         }
     }
@@ -51,6 +52,10 @@ class SessionViewModel: ObservableObject {
     let speechManager = SpeechManager()
     let cameraManager = CameraManager()
     let rayBanManager = RayBanManager()
+    let realtime = RealtimeVoice()
+    let gemini = GeminiLiveVoice()
+    private var liveIsActive: Bool { realtime.isActive || gemini.isActive }
+    private var claudeWaiter: CheckedContinuation<String, Never>?
     private var cancellables = Set<AnyCancellable>()
 
     init(config: ClaudeConfig = ClaudeConfig.load()) {
@@ -59,7 +64,9 @@ class SessionViewModel: ObservableObject {
         setupBindings()
         setupBridgeCallbacks()
         setupCodeDetection()
+        setupRealtime()
         rayBanManager.startMonitoringRegistration()
+        speechManager.setLanguage(config.speechLanguage)
         speechManager.configureElevenLabs(
             apiKey: config.elevenLabsAPIKey,
             voiceId: config.elevenLabsVoiceId
@@ -96,6 +103,14 @@ class SessionViewModel: ObservableObject {
         bridge.onReply = { [weak self] text, audioUrl in
             Task { @MainActor [weak self] in
                 guard let self else { return }
+
+                // Realtime mode: Claude's answer goes back to the live voice, which says it
+                if let waiter = self.claudeWaiter {
+                    self.claudeWaiter = nil
+                    self.isProcessing = false
+                    waiter.resume(returning: text)
+                    return
+                }
 
                 self.transcript.append(TranscriptMessage(role: .assistant, text: text))
                 self.isProcessing = false
@@ -135,6 +150,116 @@ class SessionViewModel: ObservableObject {
                 self?.state = .disconnected
             }
         }
+    }
+
+    // MARK: - Realtime voice (OpenAI gpt-realtime, Claude as the tool)
+
+    private func setupRealtime() {
+        let tool: (String) async -> String = { [weak self] request in
+            guard let self else { return "" }
+            return await self.askClaude(request)
+        }
+        let userText: (String) -> Void = { [weak self] t in
+            self?.transcript.append(TranscriptMessage(role: .user, text: t))
+        }
+        let modelText: (String) -> Void = { [weak self] t in
+            self?.transcript.append(TranscriptMessage(role: .assistant, text: t))
+        }
+        let ended: () -> Void = { [weak self] in
+            guard let self else { return }
+            if self.isConnected { self.state = .idle }
+        }
+        realtime.onToolCall = tool
+        gemini.onToolCall = tool
+        realtime.onUserText = userText
+        gemini.onUserText = userText
+        realtime.onAssistantText = modelText
+        gemini.onAssistantText = modelText
+        realtime.onEnded = ended
+        gemini.onEnded = ended
+        gemini.log = { [weak self] line in
+            print("[Gemini] \(line)")
+            DispatchQueue.main.async { self?.bridge.sendLog(line) }
+        }
+        gemini.frameProvider = { [weak self] in
+            guard let self else { return nil }
+            return self.activeFrameSource == .rayBan
+                ? self.rayBanManager.consumeFrame() : self.cameraManager.consumeFrame()
+        }
+        realtime.$isSpeaking.merge(with: gemini.$isSpeaking)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] speaking in
+                guard let self, self.liveIsActive, !self.isProcessing else { return }
+                self.state = speaking ? .speaking : .listening
+            }
+            .store(in: &cancellables)
+        realtime.$lastError.merge(with: gemini.$lastError)
+            .compactMap { $0 }
+            .receive(on: RunLoop.main)
+            .sink { [weak self] err in self?.errorMessage = err }
+            .store(in: &cancellables)
+    }
+
+    func toggleRealtime() {
+        if liveIsActive {
+            realtime.stop()
+            gemini.stop()
+            state = isConnected ? .idle : .disconnected
+        } else {
+            speechManager.stopListening()
+            speechManager.stopSpeaking()
+            state = .listening
+            Task {
+                if config.liveEngine == "openai" {
+                    await realtime.start(config: config)
+                } else {
+                    await gemini.start(config: config)
+                }
+                // The DAT SDK may reset the route; prefer the glasses mic again
+                for delay in [0.5, 1.5] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                        AudioSessionManager.shared.routeToBluetoothMicIfAvailable()
+                    }
+                }
+                if !liveIsActive { state = isConnected ? .idle : .disconnected }
+            }
+        }
+    }
+
+    /// Send the request plus the current camera frame to Claude and wait for its reply text.
+    private func askClaude(_ request: String) async -> String {
+        guard isConnected else { return "Связи с компьютером нет. / No connection to the Mac." }
+        if let old = claudeWaiter {
+            claudeWaiter = nil
+            old.resume(returning: "Cancelled.")
+        }
+        isProcessing = true
+        state = .thinking
+        let modeContext = modeManager.activeMode.systemPrompt
+        let fullText =
+            "[Mode: \(modeManager.activeMode.name)] \(modeContext)\n\n[Voice: reply in 1-3 short spoken sentences, no markdown — a live voice will say it.]\n\nUser: \(request)"
+        let image: Data?
+        let source: String
+        switch activeFrameSource {
+        case .iPhone:
+            image = cameraManager.consumeFrame()
+            source = "iphone"
+        case .rayBan:
+            image = rayBanManager.consumeFrame()
+            source = "rayban"
+        }
+        let answer: String = await withCheckedContinuation { cont in
+            claudeWaiter = cont
+            bridge.sendMessage(text: fullText, image: image, source: source, rt: true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in
+                guard let self, let w = self.claudeWaiter else { return }
+                self.claudeWaiter = nil
+                w.resume(returning: "Claude не ответил за минуту. / Claude did not answer in time.")
+            }
+        }
+        isProcessing = false
+        state = liveIsActive ? .listening : .idle
+        return answer
     }
 
     // MARK: - QR/Barcode Detection
@@ -201,13 +326,17 @@ class SessionViewModel: ObservableObject {
                 print("[Session] Channel server health OK")
             }
         } catch {
-            print("[Session] Health check failed (channel may still connect via WS): \(error.localizedDescription)")
+            print(
+                "[Session] Health check failed (channel may still connect via WS): \(error.localizedDescription)"
+            )
         }
     }
 
     func disconnect() {
         speechManager.stopListening()
         speechManager.stopSpeaking()
+        realtime.stop()
+        gemini.stop()
         cameraManager.stop()
         rayBanManager.stop()
         bridge.disconnect()
@@ -248,11 +377,13 @@ class SessionViewModel: ObservableObject {
         do {
             switch activeFrameSource {
             case .iPhone:
-                cameraManager.configure(frameInterval: config.videoFrameInterval, jpegQuality: config.videoJPEGQuality)
+                cameraManager.configure(
+                    frameInterval: config.videoFrameInterval, jpegQuality: config.videoJPEGQuality)
                 try cameraManager.start()
                 frameSourceStatus = .connected
             case .rayBan:
-                rayBanManager.configure(frameInterval: config.videoFrameInterval, jpegQuality: config.videoJPEGQuality)
+                rayBanManager.configure(
+                    frameInterval: config.videoFrameInterval, jpegQuality: config.videoJPEGQuality)
                 try rayBanManager.start()
             }
             errorMessage = nil
@@ -265,6 +396,10 @@ class SessionViewModel: ObservableObject {
     // MARK: - Interrupt
 
     func interruptSpeaking() {
+        if liveIsActive {
+            toggleRealtime()
+            return
+        }
         speechManager.stopSpeaking()
         print("[Session] Speaking interrupted by user — resuming listening")
         // Brief delay for audio session to settle after stopping playback
@@ -276,6 +411,10 @@ class SessionViewModel: ObservableObject {
     // MARK: - Voice
 
     func toggleListening() {
+        if config.useRealtime || liveIsActive {
+            toggleRealtime()
+            return
+        }
         if speechManager.isListening {
             speechManager.stopListening()
             state = .idle
@@ -285,6 +424,7 @@ class SessionViewModel: ObservableObject {
     }
 
     func startListening() {
+        if config.useRealtime { return }  // live voice starts from the mic button
         if speechManager.isSpeaking {
             speechManager.stopSpeaking()
         }
@@ -365,18 +505,21 @@ class SessionViewModel: ObservableObject {
                 // Small images or text-only: send via WebSocket
                 bridge.sendMessage(text: fullText, image: image, source: source)
             }
-            print("[Session] Sent to channel: \"\(text)\" with \(image != nil ? "image" : "no image") [mode: \(modeManager.activeMode.name)]")
+            print(
+                "[Session] Sent to channel: \"\(text)\" with \(image != nil ? "image" : "no image") [mode: \(modeManager.activeMode.name)]"
+            )
             // Reply comes back via onReply callback — don't set isProcessing = false here
 
         } else {
             // Gateway mode: REST fallback
             do {
                 let response = try await bridge.chatREST(text: fullText, images: image.map { [$0] } ?? [])
-                transcript.append(TranscriptMessage(
-                    role: .assistant,
-                    text: response.text,
-                    toolCalls: response.tool_calls
-                ))
+                transcript.append(
+                    TranscriptMessage(
+                        role: .assistant,
+                        text: response.text,
+                        toolCalls: response.tool_calls
+                    ))
                 state = .speaking
                 speechManager.speak(response.text)
                 observeSpeechCompletion()

@@ -19,7 +19,14 @@ const SKILL_SEARCH_PATHS = [
 
   // ── Claude Code / Desktop plugins ──
   path.join(HOME, ".claude", "plugins", "marketplaces", "claude-plugins-official", "plugins"),
-  path.join(HOME, ".claude", "plugins", "marketplaces", "claude-plugins-official", "external_plugins"),
+  path.join(
+    HOME,
+    ".claude",
+    "plugins",
+    "marketplaces",
+    "claude-plugins-official",
+    "external_plugins",
+  ),
 
   // ── Claude scheduled tasks ──
   path.join(HOME, ".claude", "scheduled-tasks"),
@@ -104,10 +111,7 @@ function findSkillFiles(dir: string, maxDepth: number = 5): string[] {
         const fullPath = path.join(currentDir, entry.name);
         if (entry.isDirectory() && entry.name !== "node_modules" && entry.name !== ".git") {
           walk(fullPath, depth + 1);
-        } else if (
-          entry.isFile() &&
-          (entry.name === "SKILL.md" || entry.name === "skill.md")
-        ) {
+        } else if (entry.isFile() && (entry.name === "SKILL.md" || entry.name === "skill.md")) {
           results.push(fullPath);
         }
       }
@@ -151,14 +155,11 @@ export class SkillLoader {
         .map((s) => s.name)
         .join(", ");
       console.log(
-        c.label("[Skills]") +
-          c.success(` Loaded ${this.skills.size} skill(s): `) +
-          c.dim(names)
+        c.label("[Skills]") + c.success(` Loaded ${this.skills.size} skill(s): `) + c.dim(names),
       );
     } else {
       console.log(
-        c.label("[Skills]") +
-          c.dim(" No skills found (add SKILL.md files to skills/ directory)")
+        c.label("[Skills]") + c.dim(" No skills found (add SKILL.md files to skills/ directory)"),
       );
     }
   }
@@ -171,10 +172,7 @@ export class SkillLoader {
     this.load();
     const diff = this.skills.size - prevCount;
     if (diff !== 0) {
-      console.log(
-        c.label("[Skills]") +
-          ` Reloaded: ${diff > 0 ? "+" : ""}${diff} skill(s)`
-      );
+      console.log(c.label("[Skills]") + ` Reloaded: ${diff > 0 ? "+" : ""}${diff} skill(s)`);
     }
   }
 
@@ -201,7 +199,7 @@ export class SkillLoader {
       (s) =>
         s.name.toLowerCase().includes(lower) ||
         s.trigger.toLowerCase().includes(lower) ||
-        s.description.toLowerCase().includes(lower)
+        s.description.toLowerCase().includes(lower),
     );
   }
 
@@ -221,10 +219,7 @@ export class SkillLoader {
       lines.push(`- ${skill.name}: ${skill.description}`);
     }
 
-    lines.push(
-      "",
-      "To use a skill, follow its instructions when the user's request is relevant."
-    );
+    lines.push("", "To use a skill, follow its instructions when the user's request is relevant.");
 
     return lines.join("\n");
   }

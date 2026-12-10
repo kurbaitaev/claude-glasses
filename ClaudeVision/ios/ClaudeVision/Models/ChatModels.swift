@@ -2,7 +2,7 @@ import Foundation
 
 struct ChatRequest: Encodable {
     let text: String
-    let images: [String] // base64 JPEG strings
+    let images: [String]  // base64 JPEG strings
     let conversation_id: String?
 }
 
@@ -19,10 +19,10 @@ struct ToolCallResult: Decodable {
 
 struct HealthResponse: Decodable {
     let status: String
-    let uptime: Double?       // gateway mode
-    let mode: String?         // channel mode
-    let clients: Int?         // channel mode
-    let tts: Bool?            // channel mode
+    let uptime: Double?  // gateway mode
+    let mode: String?  // channel mode
+    let clients: Int?  // channel mode
+    let tts: Bool?  // channel mode
 }
 
 // Wrapper for decoding arbitrary JSON values
